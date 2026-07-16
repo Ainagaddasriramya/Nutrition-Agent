@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nutrition Agent</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════════════════════ SIDEBAR ════════════════════ -->
+<aside class="sidebar">
+
+  <div class="sidebar-logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 22c1.25-1.25 2.43-3.6 3-5C6.5 12.5 10 9 14 8c2-.5 5-1 8-2
+               -1 3-1.5 6-2 8-1 4-4.5 7.5-9 9-1.4.57-3.75 1.75-5 3z"/>
+      <path d="M12 16 8 12"/>
+    </svg>
+    Nutrition Agent
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-link active" href="#" onclick="showPage('chat',this);return false;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Chat
+    </a>
+    <a class="nav-link" href="#" onclick="showPage('analytics',this);return false;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      Analytics Dashboard
+    </a>
+    <a class="nav-link" href="#" onclick="showPage('arch',this);return false;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+      </svg>
+      Agent Architecture
+    </a>
+    <a class="nav-link" href="#" onclick="showPage('about',this);return false;">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+      </svg>
+      About
+    </a>
+  </nav>
+
+  <div class="sidebar-section">Agents</div>
+  <div class="agent-row"><span class="dot dot-green"></span><span style="color:#4ade80;font-weight:600">Orchestrator</span></div>
+  <div class="agent-row"><span class="dot dot-blue"></span><span style="color:#60a5fa">Nutrition Analyzer</span></div>
+  <div class="agent-row"><span class="dot dot-purple"></span><span style="color:#a78bfa">Meal Planner</span></div>
+  <div class="agent-row"><span class="dot dot-orange"></span><span style="color:#fb923c">Health Advisor</span></div>
+
+  <div class="sidebar-footer">🗄 SQLite · Session <span id="sid-short">–</span></div>
+
+</aside>
+
+<!-- ════════════════════ TOP BAR ════════════════════ -->
+<div class="topbar">
+  <div></div>
+  <div class="model-pill">
+    <span class="pulse"></span>
+    IBM watsonx.ai · Granite-4
+  </div>
+  <button class="clear-btn" onclick="clearSession()">🗑 Clear Session</button>
+</div>
+
+<!-- ════════════════════ MAIN ════════════════════ -->
+<div class="main">
+
+  <!-- ── CHAT ── -->
+  <div id="page-chat" class="page active">
+
+    <div class="chat-header">
+      <h2>💬 AI Nutrition Chat</h2>
+      <p>Ask about food nutrition, meal plans, or health advice — powered by IBM watsonx.ai</p>
+    </div>
+
+    <div class="quick-prompts">
+      <button class="qp-btn" onclick="quickSend('Analyse the nutrition of 2 scrambled eggs with toast')">🥚 Eggs &amp; toast</button>
+      <button class="qp-btn" onclick="quickSend('Create a 7-day vegetarian meal plan for weight loss')">📅 7-Day meal plan</button>
+      <button class="qp-btn" onclick="quickSend('What foods help with iron deficiency?')">💊 Iron deficiency</button>
+      <button class="qp-btn" onclick="quickSend('How many calories are in a Caesar salad?')">🥗 Caesar salad</button>
+      <button class="qp-btn" onclick="quickSend('What is the protein content of chicken breast?')">🍗 Chicken protein</button>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="typing-bar" id="typing">
+      <span>Nutrition Agent is thinking</span>
+      <span class="dot-anim"></span><span class="dot-anim"></span><span class="dot-anim"></span>
+    </div>
+
+    <div class="input-bar">
+      <textarea id="chat-input" class="chat-input" rows="1"
+        placeholder="Ask about food, nutrition, meal plans or health…"
+        onkeydown="handleKey(event)"></textarea>
+      <button id="send-btn" class="send-btn" onclick="sendMsg()">Send →</button>
+    </div>
+
+  </div><!-- /chat -->
+
+  <!-- ── ANALYTICS ── -->
+  <div id="page-analytics" class="page">
+
+    <div class="an-header">
+      <div>
+        <div class="pg-title">📊 Analytics Dashboard</div>
+        <div class="pg-sub">Session insights powered by SQLite</div>
+      </div>
+      <button class="refresh-btn" onclick="loadAnalytics()">↻ Refresh</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card sc-blue">
+        <div class="stat-icon">💬</div>
+        <div class="stat-val" id="st-msg">0</div>
+        <div class="stat-label">Total Messages</div>
+      </div>
+      <div class="stat-card sc-orange">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-val" id="st-cal">0 kcal</div>
+        <div class="stat-label">Calories Tracked</div>
+      </div>
+      <div class="stat-card sc-green">
+        <div class="stat-icon">💪</div>
+        <div class="stat-val" id="st-pro">0g</div>
+        <div class="stat-label">Protein (g)</div>
+      </div>
+      <div class="stat-card sc-purple">
+        <div class="stat-icon">🍞</div>
+        <div class="stat-val" id="st-carb">0g</div>
+        <div class="stat-label">Carbs (g)</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>🤖 Agent Usage</h3>
+        <div class="pie-wrap">
+          <svg id="pie-svg" width="140" height="140" viewBox="0 0 140 140"></svg>
+          <div class="pie-legend" id="pie-legend"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>🔥 Daily Calories (last 7 days)</h3>
+        <div class="bar-area" id="bar-chart"></div>
+      </div>
+    </div>
+
+  </div><!-- /analytics -->
+
+  <!-- ── ARCHITECTURE ── -->
+  <div id="page-arch" class="page">
+
+    <div class="pg-title">🏗 Agent Architecture</div>
+    <div class="pg-sub">How the multi-agent system routes and processes your queries</div>
+
+    <!-- Flow diagram -->
+    <div class="arch-flow-box">
+      <div class="flow-node fn-user">
+        👤 User Query
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node fn-orch">
+        🟢 Orchestrator
+        <small>Routes intelligently</small>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-agents">
+        <div class="flow-node fn-nutr">🔵 Nutrition Analyzer</div>
+        <div class="flow-node fn-meal">🟣 Meal Planner</div>
+        <div class="flow-node fn-hlth">🟠 Health Advisor</div>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node fn-sqlite">
+        🗄 SQLite
+        <small>Session Store</small>
+      </div>
+    </div>
+
+    <!-- Detail cards -->
+    <div class="arch-cards">
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#052e16">🟢</div>
+        <h3 style="color:#4ade80">Orchestrator</h3>
+        <p>Analyses user intent using IBM Granite-4 and routes to the most appropriate specialist agent automatically.</p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#0c1a2e">🔵</div>
+        <h3 style="color:#60a5fa">Nutrition Analyzer</h3>
+        <p>Identifies food items and calculates detailed macros — calories, protein, carbs, fat, and fiber — with health insights.</p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#150b2e">🟣</div>
+        <h3 style="color:#a78bfa">Meal Planner</h3>
+        <p>Creates personalised weekly meal plans, daily schedules, nutritional targets, and grocery lists.</p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#1c0a02">🟠</div>
+        <h3 style="color:#fb923c">Health Advisor</h3>
+        <p>Delivers evidence-based dietary advice for health conditions, deficiencies, and personal wellness goals.</p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#1a1a1a">🗄</div>
+        <h3 style="color:#ccc">SQLite Store</h3>
+        <p>Persists all session messages and nutrition logs locally. Drives the real-time Analytics Dashboard.</p>
+      </div>
+
+      <div class="arch-card">
+        <div class="arch-card-icon" style="background:#0c1a2e">⚡</div>
+        <h3 style="color:#60a5fa">IBM watsonx.ai</h3>
+        <p>All agents run on <strong style="color:#ddd">ibm/granite-4-h-small</strong> via the watsonx.ai Foundation Models Chat API.</p>
+      </div>
+
+    </div>
+
+  </div><!-- /arch -->
+
+  <!-- ── ABOUT ── -->
+  <div id="page-about" class="page">
+
+    <div class="pg-title" style="margin-bottom:18px">ℹ About Nutrition Agent</div>
+
+    <div class="about-card">
+      <h3>Project Overview</h3>
+      <p>Nutrition Agent is a multi-agent AI application powered by IBM watsonx.ai. An intelligent orchestrator routes every user query to the most appropriate specialist agent — for food analysis, meal planning, or health advice. All conversations are persisted in a local SQLite database and visualised in the Analytics Dashboard.</p>
+    </div>
+
+    <div class="about-card">
+      <h3>Configuration</h3>
+      <div class="kv-row"><span class="kv-key">Model</span>      <span class="kv-val">ibm/granite-4-h-small</span></div>
+      <div class="kv-row"><span class="kv-key">Project ID</span> <span class="kv-val">03a2022a-8865-458d-b949-ae79ff6fc1a0</span></div>
+      <div class="kv-row"><span class="kv-key">Endpoint</span>   <span class="kv-val">https://eu-de.ml.cloud.ibm.com</span></div>
+      <div class="kv-row"><span class="kv-key">Backend</span>    <span class="kv-val">Python · Flask · ibm-watsonx-ai SDK</span></div>
+      <div class="kv-row"><span class="kv-key">Database</span>   <span class="kv-val">SQLite (nutrition_sessions.db)</span></div>
+      <div class="kv-row"><span class="kv-key">API</span>        <span class="kv-val">/ml/v1/text/chat (v2023-05-29)</span></div>
+    </div>
+
+    <div class="about-card">
+      <h3>Specialist Agents</h3>
+      <ul>
+        <li><strong style="color:#4ade80">Orchestrator</strong> — Classifies intent and routes to the right agent</li>
+        <li><strong style="color:#60a5fa">Nutrition Analyzer</strong> — Food identification and full macro breakdown</li>
+        <li><strong style="color:#a78bfa">Meal Planner</strong> — Personalised meal plans, schedules, and grocery lists</li>
+        <li><strong style="color:#fb923c">Health Advisor</strong> — Evidence-based dietary and health guidance</li>
+      </ul>
+    </div>
+
+  </div><!-- /about -->
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+/* ── Session ID ────────────────────────────────────────── */
+let SID = localStorage.getItem('na_sid') || uid();
+localStorage.setItem('na_sid', SID);
+document.getElementById('sid-short').textContent = SID.slice(0,8);
+
+function uid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0;
+    return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+
+/* ── Navigation ────────────────────────────────────────── */
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'analytics') loadAnalytics();
+}
+
+/* ── Welcome ───────────────────────────────────────────── */
+function showWelcome() {
+  document.getElementById('messages').innerHTML = `
+    <div class="welcome-wrap">
+      <div class="welcome-tag">🤖 Nutrition Agent — IBM watsonx.ai</div>
+      <div class="welcome-card">
+        <h3>Welcome! How can I help you today?</h3>
+        <p>I'm powered by <strong style="color:#60a5fa">IBM Granite-4</strong> with three specialist agents:</p>
+        <div class="agent-chips">
+          <span class="chip chip-g">🔵 Nutrition Analyzer</span>
+          <span class="chip chip-p">🟣 Meal Planner</span>
+          <span class="chip chip-o">🟠 Health Advisor</span>
+        </div>
+        <p>Try the quick-prompt buttons above or type your own question!</p>
+      </div>
+      <div class="orch-hint">⚙ The Orchestrator automatically picks the best agent for each question</div>
+    </div>`;
+}
+showWelcome();
+
+/* ── Markdown renderer ─────────────────────────────────── */
+function renderMd(raw) {
+  let s = raw
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+    .replace(/\n{2,}/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+
+  // tables
+  s = s.replace(/((?:\|.+\|(?:<br>)?)+)/g, chunk => {
+    const lines = chunk.split(/\|(?:<br>)?\n?/).join('|\n').split('\n')
+      .map(l => l.trim()).filter(l => l && !/^\|[-: |]+\|$/.test(l));
+    if (lines.length < 2) return chunk;
+    return '<table>' + lines.map((l,i) => {
+      const cells = l.split('|').slice(1,-1);
+      const t = i===0 ? 'th' : 'td';
+      return '<tr>'+cells.map(c=>`<${t}>${c.trim()}</${t}>`).join('')+'</tr>';
+    }).join('') + '</table>';
+  });
+
+  return `<p>${s}</p>`;
+}
+
+/* ── Agent tag ─────────────────────────────────────────── */
+function agentTag(key, name) {
+  const cls = key==='meal_planner'?'tag-p': key==='health_advisor'?'tag-h': key==='system'?'tag-s':'tag-n';
+  const ico = key==='meal_planner'?'🟣': key==='health_advisor'?'🟠': key==='system'?'⚙':'🔵';
+  return `<div class="agent-tag ${cls}">${ico} ${name}</div>`;
+}
+
+/* ── Append message ────────────────────────────────────── */
+function appendMsg(role, text, agentKey, agentName) {
+  const feed = document.getElementById('messages');
+  // clear welcome on first real message
+  if (feed.querySelector('.welcome-wrap') && role==='user') feed.innerHTML='';
+
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+
+  if (role === 'user') {
+    row.innerHTML = `<div class="bubble user">${esc(text)}</div>`;
+  } else {
+    row.innerHTML = `
+      <div class="bubble bot">
+        ${agentName ? agentTag(agentKey, agentName) : ''}
+        <div class="msg-content">${renderMd(text)}</div>
+      </div>`;
+  }
+  feed.appendChild(row);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ── Send ──────────────────────────────────────────────── */
+async function sendMsg(override) {
+  const inp = document.getElementById('chat-input');
+  const txt = (override !== undefined ? override : inp.value).trim();
+  if (!txt) return;
+  inp.value = ''; inp.style.height='auto';
+
+  appendMsg('user', txt, null, null);
+  setLoading(true);
+
+  try {
+    const r  = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message: txt, session_id: SID})
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    appendMsg('assistant', d.content, d.agent_key, d.agent);
+  } catch(e) {
+    appendMsg('assistant', '⚠ Error: '+e.message, 'system', 'System');
+  } finally {
+    setLoading(false);
+  }
+}
+
+function quickSend(t){ sendMsg(t); }
+
+function setLoading(on){
+  document.getElementById('typing').classList.toggle('show', on);
+  document.getElementById('send-btn').disabled = on;
+}
+
+function handleKey(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+  const t=e.target; t.style.height='auto';
+  t.style.height = Math.min(t.scrollHeight,120)+'px';
+}
+
+/* ── Clear session ─────────────────────────────────────── */
+async function clearSession(){
+  await fetch('/api/clear/'+SID, {method:'DELETE'});
+  SID = uid();
+  localStorage.setItem('na_sid', SID);
+  document.getElementById('sid-short').textContent = SID.slice(0,8);
+  showWelcome();
+}
+
+/* ── Analytics ─────────────────────────────────────────── */
+async function loadAnalytics(){
+  try {
+    const d = await (await fetch('/api/analytics')).json();
+    document.getElementById('st-msg').textContent  = d.total_messages;
+    document.getElementById('st-cal').textContent  = d.total_calories + ' kcal';
+    document.getElementById('st-pro').textContent  = d.total_protein  + 'g';
+    document.getElementById('st-carb').textContent = d.total_carbs    + 'g';
+    drawPie(d.agent_usage);
+    drawBar(d.daily_calories);
+  } catch(e){ console.error(e); }
+}
+
+function drawPie(usage){
+  const svg = document.getElementById('pie-svg');
+  const leg = document.getElementById('pie-legend');
+  svg.innerHTML=''; leg.innerHTML='';
+  const entries = Object.entries(usage);
+  if(!entries.length){
+    svg.innerHTML='<circle cx="70" cy="70" r="55" fill="#222"/><text x="70" y="76" text-anchor="middle" fill="#555" font-size="12">No data yet</text>';
+    return;
+  }
+  const COLORS={'Nutrition Analyzer':'#60a5fa','Meal Planner':'#a78bfa','Health Advisor':'#fb923c'};
+  const DEF=['#60a5fa','#a78bfa','#fb923c','#4ade80'];
+  const total=entries.reduce((s,[,v])=>s+v,0);
+  let a=-Math.PI/2;
+  entries.forEach(([name,val],i)=>{
+    const sweep=(val/total)*2*Math.PI, end=a+sweep;
+    const x1=70+55*Math.cos(a), y1=70+55*Math.sin(a);
+    const x2=70+55*Math.cos(end), y2=70+55*Math.sin(end);
+    const color=COLORS[name]||DEF[i%DEF.length];
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M70,70 L${x1},${y1} A55,55,0,${sweep>Math.PI?1:0},1,${x2},${y2} Z`);
+    p.setAttribute('fill',color);
+    svg.appendChild(p);
+    leg.innerHTML+=`<div class="pie-item"><span class="pie-dot" style="background:${color}"></span><span>${name}: <strong style="color:#e2e8f0">${val}</strong></span></div>`;
+    a=end;
+  });
+}
+
+function drawBar(data){
+  const wrap=document.getElementById('bar-chart');
+  wrap.innerHTML='';
+  if(!data.length){ wrap.innerHTML='<div style="color:#555;font-size:12px;padding:16px">No calorie data yet — start chatting!</div>'; return; }
+  const maxC=Math.max(...data.map(d=>d.calories),1);
+  data.forEach(d=>{
+    const h=Math.round((d.calories/maxC)*110);
+    const lbl=d.date?d.date.slice(5):'';
+    const col=document.createElement('div');
+    col.className='bar-col';
+    col.innerHTML=`<span class="bar-val">${Math.round(d.calories)}</span><div class="bar-fill" style="height:${h}px"></div><span class="bar-lbl">${lbl}</span>`;
+    wrap.appendChild(col);
+  });
+}
+</script>
+</body>
+</html>
